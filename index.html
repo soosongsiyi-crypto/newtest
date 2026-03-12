@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>BLUE DAY</title>
+<style>
+body{
+background:#08142b;
+font-family:"Courier New",monospace;
+color:#e6f0ff;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:0;
+}
+
+#game{
+width:760px;
+padding:40px;
+background:linear-gradient(180deg,#142850,#0c1c3d);
+border:4px solid #6fa8ff;
+box-shadow:0 0 40px rgba(0,0,0,0.8);
+position:relative;
+}
+
+#game:before{
+content:"";
+position:absolute;
+left:0;
+top:0;
+width:100%;
+height:100%;
+background-image:linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+background-size:8px 8px;
+pointer-events:none;
+}
+
+#title{
+font-size:28px;
+margin-bottom:25px;
+color:#9fc5ff;
+letter-spacing:3px;
+}
+
+#text{
+font-size:18px;
+line-height:1.9;
+min-height:180px;
+margin-bottom:30px;
+white-space:pre-line;
+}
+
+button{
+background:#1f3c78;
+border:2px solid #6fa8ff;
+color:#e6f0ff;
+padding:12px 18px;
+margin:8px 6px;
+font-size:16px;
+cursor:pointer;
+transition:all .15s;
+}
+
+button:hover{
+background:#2d57a8;
+transform:translateY(-2px);
+box-shadow:0 6px 14px rgba(0,0,0,0.5);
+}
+
+#choices{margin-top:10px}
+
+.footer{margin-top:30px;font-size:12px;opacity:.6}
+
+#popup{
+position:fixed;
+left:0;
+top:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.7);
+display:none;
+align-items:center;
+justify-content:center;
+}
+
+#popupBox{
+background:#142850;
+border:3px solid #6fa8ff;
+padding:30px;
+text-align:center;
+max-width:420px;
+}
+
+</style>
+</head>
+<body>
+
+<div id="game">
+<div id="title">BLUE DAY</div>
+<div id="text"></div>
+<div id="choices"></div>
+<div class="footer">pixel story experiment</div>
+</div>
+
+<div id="popup">
+<div id="popupBox">
+<div id="popupText"></div>
+<br><br>
+<button onclick="closePopup()">继续</button>
+</div>
+</div>
+
+<script>
+
+let state={
+aScore:0,
+bScore:0,
+rabbit:false,
+record:false,
+apron:false
+}
+
+function addA(){state.aScore++}
+function addB(){state.bScore++}
+
+function typeText(text,callback){
+let el=document.getElementById("text")
+el.innerText=""
+let i=0
+let timer=setInterval(()=>{
+el.innerText+=text[i]
+i++
+if(i>=text.length){clearInterval(timer);if(callback)callback()}
+},20)
+}
+
+function show(text,choices){
+let c=document.getElementById("choices")
+c.innerHTML=""
+
+typeText(text,()=>{
+choices.forEach(o=>{
+let b=document.createElement("button")
+b.innerText=o.text
+b.onclick=o.action
+c.appendChild(b)
+})
+})
+}
+
+function popup(text,next){
+let p=document.getElementById("popup")
+p.style.display="flex"
+
+document.getElementById("popupText").innerText=text
+
+window.nextScene=next
+}
+
+function closePopup(){
+document.getElementById("popup").style.display="none"
+if(window.nextScene)window.nextScene()
+}
+
+function startMenu(){
+show("今天是2026年3月13日，天气晴",[
+{text:"开始今天",action:scene1}
+])
+}
+
+function scene1(){
+show("早上，你迷迷糊糊之中",[
+{text:"在做梦听音乐，鼓手敲击越来越响",action:()=>{addA();scene2()}},
+{text:"小猫在你头上蹭来蹭去",action:()=>{addB();scene2()}}
+])
+}
+
+function scene2(){
+show("这个时候闹钟响了，你选择",[
+{text:"按掉闹钟，再睡10分钟",action:()=>{addA();scene3()}},
+{text:"立刻起床",action:()=>{
+addB()
+state.rabbit=true
+popup("早起购入：粉色小兔，谢谢你起床！",scene3)
+}}
+])
+}
+
+function scene3(){
+show("镜前抉择",[
+{text:"穿上这个不是那个T恤",action:()=>{addA();scene4()}},
+{text:"穿上摇滚米奇T恤",action:()=>{addB();scene4()}}
+])
+}
+
+function scene4(){
+show("地铁狭缝，有人耳机漏音了，你会...",[
+{text:"调大自己的耳机音量...不听",action:()=>{addA();scene5()}},
+{text:"偷听其他人在听什么歌曲",action:()=>{
+addB()
+popup("好像是：\n사랑하긴 했었나요 스쳐가는 인연이었나요\n짧지않은 우리 함께했던 시간들이\n자꾸 내 마음을 가둬두네",scene5)
+}}
+])
+}
+
+function scene5(){
+show("这么好的天气，你要喝咖啡！思考了一下，点了一杯",[
+{text:"冰美式",action:()=>{addA();scene6()}},
+{text:"烤红薯拿铁",action:()=>{addB();scene6()}}
+])
+}
+
+function scene6(){
+show("喝完咖啡出来，你决定",[
+{text:"右转",action:()=>{addA();scene7()}},
+{text:"左转",action:()=>{
+addB()
+state.record=true
+popup("你走进唱片店，买到了苦苦寻找的唱片！",scene7)
+}}
+])
+}
+
+function scene7(){
+show("在超市看到情侣一起采购晚饭食材，觉得...",[
+{text:"其实一个人的生活也很好",action:()=>{addA();scene8()}},
+{text:"如果此刻有人一起做晚饭就好了",action:()=>{
+addB()
+state.apron=true
+popup("获得厨神单品：가 식당围裙",scene8)
+}}
+])
+}
+
+function scene8(){
+show("晚上回家，做了一碗热气腾腾的汤粉干，你选择...",[
+{text:"不加葱",action:()=>{addB();scene9()}},
+{text:"加葱",action:()=>{
+addA()
+state.apron=true
+popup("不支持！不看好！",scene9)
+}}
+])
+}
+
+function scene9(){
+show("晚上躺在床上，回想今天，你想听一首歌放松一下",[
+{text:"adoy",action:()=>{addB();scene10()}},
+{text:"hyukoh",action:()=>{
+addA()
+state.apron=true
+popup("不听这个，换一个！",scene9)
+}}
+])
+}
+
+
+function scene10(){
+show("非常好的选择！你点开列表，播放了一首歌",[
+{text:"baby",action:()=>{addB();scene11()}},
+{text:"grace",action:()=>{
+addA()
+state.apron=true
+popup("不听这个，换一个！",scene10)
+}}
+])
+}
+
+function scene11(){
+show("你听到床头柜子里传来异响，你选择",[
+{text:"拍拍柜子，说安静！",action:()=>{addA();judge()}},
+{text:"打开看看",action:()=>{addB();judge()}}
+])
+}
+
+function judge(){
+if(state.bScore>state.aScore){endB()}else{endA()}
+}
+
+function endA(){
+show("柜子安静了。你继续听着歌。\n\n手机亮了一下。\n\n一条消息：\n\n“生日快乐！”\n\n你心想：怎么哪里都是你呀\n\nEND A",[
+{text:"重新开始",action:restart}
+])
+}
+
+function endB(){
+show("你打开柜子。\n\n“快打开快打开”\n\n“宝宝生日快乐！”\n\nEND B",[
+{text:"重新开始",action:restart}
+])
+}
+
+function restart(){
+state={aScore:0,bScore:0,rabbit:false,record:false,apron:false}
+startMenu()
+}
+
+startMenu()
+
+</script>
+</body>
+</html>
